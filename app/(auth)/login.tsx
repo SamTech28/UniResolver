@@ -35,7 +35,10 @@ export default function LoginScreen() {
 
     if (error) {
       Alert.alert('Sign In Error', error.message);
+      return;
     }
+
+    router.replace('/(tabs)');
   };
 
   return (
@@ -44,10 +47,12 @@ export default function LoginScreen() {
       style={styles.container}
     >
       <View style={styles.content}>
-        <Text style={styles.title}>Campus Grievance Portal</Text>
-        <Text style={styles.subtitle}>Sign in to your account</Text>
+        <View style={styles.headerBlock}>
+          <Text style={styles.title}>Campus Grievance Portal</Text>
+          <Text style={styles.subtitle}>Sign in to your account</Text>
+        </View>
 
-        <View style={styles.form}>
+        <View style={styles.formCard}>
           <TextInput
             style={styles.input}
             placeholder="Email"
@@ -85,7 +90,7 @@ export default function LoginScreen() {
             onPress={() => router.push('/(auth)/signup')}
           >
             <Text style={styles.linkText}>
-              Don't have an account? Create Account
+              Don't have an account? Sign Up
             </Text>
           </TouchableOpacity>
         </View>
@@ -97,16 +102,19 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#f8fafc',
   },
   content: {
     flex: 1,
     justifyContent: 'center',
-    padding: 20,
+    padding: 24,
+  },
+  headerBlock: {
+    marginBottom: 32,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '700',
     color: Colors.text,
     marginBottom: 8,
     textAlign: 'center',
@@ -114,25 +122,34 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     color: Colors.icon,
-    marginBottom: 32,
     textAlign: 'center',
   },
-  form: {
+  formCard: {
     width: '100%',
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
   input: {
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+    backgroundColor: '#f1f5f9',
+    borderRadius: 12,
     padding: 16,
     fontSize: 16,
     color: Colors.text,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: '#e2e8f0',
   },
   button: {
     backgroundColor: Colors.primary,
-    borderRadius: 8,
+    borderRadius: 12,
     padding: 16,
     alignItems: 'center',
     marginTop: 8,
@@ -146,11 +163,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   linkButton: {
-    marginTop: 16,
+    marginTop: 20,
     alignItems: 'center',
   },
   linkText: {
     color: Colors.primary,
     fontSize: 14,
+    fontWeight: '500',
   },
 });
