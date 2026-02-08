@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -15,10 +16,14 @@ import { Colors } from '@/constants/Colors';
 
 interface Grievance {
   id: string;
-  category: string;
+  authority?: string;
   description: string;
   status: string;
   created_at: string;
+  media_url?: string;
+  media_type?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export default function HomeScreen() {
@@ -29,9 +34,20 @@ export default function HomeScreen() {
 
   const fetchGrievances = async () => {
     try {
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        setLoading(false);
+        setRefreshing(false);
+        return;
+      }
+
+      // Fetch only current user's grievances
       const { data, error } = await supabase
         .from('grievances')
         .select('*')
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -74,7 +90,15 @@ export default function HomeScreen() {
     return (
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={styles.category}>{item.category || 'Uncategorized'}</Text>
+          <View style={styles.headerLeft}>
+            <Text style={styles.authority}>{item.authority || 'No Authority'}</Text>
+            {item.latitude && item.longitude && (
+              <View style={styles.locationIndicator}>
+                <Feather name="map-pin" size={12} color={Colors.primary} />
+                <Text style={styles.locationText}>Location Tagged</Text>
+              </View>
+            )}
+          </View>
           <View
             style={[
               styles.statusBadge,
@@ -86,6 +110,18 @@ export default function HomeScreen() {
             </Text>
           </View>
         </View>
+        {item.media_url && (
+          <View style={styles.mediaThumbnailContainer}>
+            {item.media_type === 'video' ? (
+              <View style={styles.videoThumbnail}>
+                <Feather name="video" size={32} color={Colors.icon} />
+                <Text style={styles.videoThumbnailText}>Video</Text>
+              </View>
+            ) : (
+              <Image source={{ uri: item.media_url }} style={styles.mediaThumbnail} />
+            )}
+          </View>
+        )}
         <Text style={styles.description} numberOfLines={3}>
           {item.description || 'No description'}
         </Text>
@@ -107,7 +143,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Campus Grievances</Text>
+        <Text style={styles.headerTitle}>My Grievances</Text>
       </View>
 
       <FlatList
@@ -185,14 +221,52 @@ const styles = StyleSheet.create({
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 8,
   },
-  category: {
+  headerLeft: {
+    flex: 1,
+  },
+  authority: {
     fontSize: 18,
     fontWeight: '600',
     color: Colors.text,
-    flex: 1,
+    marginBottom: 4,
+  },
+  locationIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  locationText: {
+    fontSize: 10,
+    color: Colors.primary,
+    marginLeft: 4,
+    fontWeight: '500',
+  },
+  mediaThumbnailContainer: {
+    marginBottom: 8,
+  },
+  mediaThumbnail: {
+    width: '100%',
+    height: 150,
+    borderRadius: 8,
+    resizeMode: 'cover',
+  },
+  videoThumbnail: {
+    width: '100%',
+    height: 150,
+    borderRadius: 8,
+    backgroundColor: '#f5f5f5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  videoThumbnailText: {
+    marginTop: 8,
+    color: Colors.icon,
+    fontSize: 12,
   },
   statusBadge: {
     paddingHorizontal: 12,

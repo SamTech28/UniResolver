@@ -16,20 +16,33 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.campusgrievance.portal"
+      "bundleIdentifier": "com.campusgrievance.portal",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app needs access to your camera to take photos for grievances.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to select photos/videos for grievances.",
+        "NSLocationWhenInUseUsageDescription": "This app needs access to your location to tag grievances with geolocation."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.campusgrievance.portal"
+      "package": "com.campusgrievance.portal",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-font"
     ],
     "scheme": "campus-grievance"
   }
